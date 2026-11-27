@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PinkPot</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#EDE8FA;--card:#FFFFFF;--ink:#2A2650;--mute:#4A4575;--line:#D9D3F0;--accent:#E0559B;--g:#5B6CE0;--p:#C0306F;--f:#4F5FD0;--k:#8A5A00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:linear-gradient(145deg,#F4A9CB 0%,#C3A8EE 50%,#8FB4F5 100%) fixed;color:var(--ink);font-family:'Nunito',system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:2rem;font-weight:800;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 18px}
+h2{font-size:1.1rem;margin:18px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--g);color:#fff;border-color:var(--g);font-weight:700}
+.grp{color:var(--mute);font-size:.85rem;margin:12px 0 6px;font-weight:700}
+.card{background:rgba(255,255,255,.93);box-shadow:0 4px 18px rgba(80,60,150,.15);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h3{margin:0;font-size:1.15rem}
+.meta{color:var(--mute);font-size:.9rem;margin:2px 0 8px}
+.n{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.n span{border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:700;border:1px solid var(--line)}
+.n .p{color:var(--p);border-color:var(--p)}.n .f{color:var(--f);border-color:var(--f)}.n .k{color:var(--k);border-color:var(--k)}
+.miss{color:var(--p);font-weight:600}
+.ok{color:var(--g);font-weight:600}
+ol{margin:6px 0 8px;padding-left:20px}
+.tip{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:.92rem}
+.empty{color:var(--mute);text-align:center;padding:24px 0}
+.note{color:var(--mute);font-size:.85rem;margin-top:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;min-width:0;flex:1 1 180px}
+input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row" id="langs" style="margin-bottom:12px"></div>
+  <h1>PinkPot?</h1>
+  <p class="sub">Tap what you have at home, pick your time, and get 3 easy meals with their nutrition.</p>
+
+  <h2>1. How much time do you have?</h2>
+  <div class="chips" id="times"></div>
+  <div class="grp" id="mealh"></div><div class="chips" id="meals"></div>
+  <div class="row" style="margin-top:10px"><button id="veg" aria-pressed="false">No eggs (vegetarian)</button></div>
+
+  <h2>2. What do you have at home?</h2>
+  <input id="find" aria-label="Search ingredients" style="width:100%;margin-bottom:8px">
+  <div id="ings"></div>
+  <div class="grp" id="addh">Add anything else you have at home</div>
+  <div class="row"><input id="newing" maxlength="120" placeholder="e.g. salt, garlic, my daily spices, capsicum" aria-label="Add ingredients, separated by commas"><button id="addbtn">+ Add</button></div>
+  <div class="sub" style="margin:6px 0 0;font-size:.85rem">Type one or many things, separated by commas, then tap + Add.</div>
+  <div id="mychips" class="chips" style="margin-top:8px"></div>
+  <div class="row" style="margin-top:10px"><button id="clear">Clear all</button></div>
+
+  <h2>3. Your meals</h2>
+  <div id="out"></div>
+  <div class="row"><button id="more" hidden>Show 3 more</button><button id="extra" hidden></button><button id="own" hidden></button></div><div id="mine"></div>
+
+  <p class="note">Assumes you always have oil or ghee, salt, haldi, red chilli powder, jeera and garam masala. Nutrition per serving is a rough estimate for home portions, not medical advice. Rajma and chole need soaking overnight.</p>
+</div>
+<script>
+var G=[
+["Grains and flours",["atta","bajra","besan","bread","brown rice","dalia","jowar","maida","murmura","oats","poha","ragi","rice","rice flour","sabudana","sooji","vermicelli"]],
+["Dals and protein",["chana","chana dal","chicken","egg","fish","green moong","lobia","masoor dal","matki","moong dal","mutton","paneer","prawns","rajma","soya chunks","sprouts","tofu","toor dal","urad dal","vatana"]],
+["Dairy, nuts and seeds",["almonds","butter","buttermilk","cashews","cheese","chia seeds","coconut","curd","dates","flax seeds","ghee","milk","peanuts","pistachios","raisins","sesame","sunflower seeds","walnuts"]],
+["Leafy greens",["amaranth leaves","dill","lettuce","methi","mustard greens","spinach","spring onion"]],
+["Vegetables",["beans","beetroot","bhindi","bitter gourd","brinjal","cabbage","capsicum","carrot","cauliflower","corn","cucumber","drumstick","lauki","mushroom","onion","peas","potato","pumpkin","radish","raw banana","ridge gourd","sweet potato","tinda","tomato"]],
+["Flavour and herbs",["coriander","curry leaves","garlic","ginger","green chilli","lemon","mint"]],
+["Spices and masalas",["ajwain","bay leaf","black pepper","cardamom","chaat masala","cinnamon","cloves","coriander powder","fennel seeds","fenugreek seeds","hing","kasuri methi","mustard seeds","pav bhaji masala","sambar masala"]],
+["Basics and sweeteners",["honey","jaggery","salt","sugar","tamarind"]],
+["Fruits",["apple","banana","chikoo","grapes","guava","mango","orange","papaya","pineapple","pomegranate","watermelon"]]
+];
+// name, minutes, core ingredients, kcal, protein g, fiber g, steps (|), tip
+var R=[
+["Vegetable moong khichdi",30,["rice","moong dal","carrot","peas"],420,16,9,"Wash rice and dal together|Cook in a cooker with carrot, peas, haldi, salt and 3 cups water for 3 whistles|Add a spoon of ghee and jeera tadka","Serve with curd for calcium."],
+["Dal tadka and rice",45,["toor dal","rice","onion","tomato"],480,17,8,"Pressure cook dal and rice separately|Fry jeera, onion and tomato in oil, add spices|Mix into the dal","Add a cucumber or carrot salad for fiber."],
+["Moong dal tadka and rice",30,["moong dal","rice","onion","tomato"],450,17,7,"Cook moong dal with haldi until soft|Make a tadka of jeera, onion and tomato|Pour over dal and serve with rice","Squeeze lemon on top for iron absorption."],
+["Masoor dal and rice",30,["masoor dal","rice","onion"],470,19,9,"Boil masoor dal with haldi for 15 minutes|Fry onion with jeera and chilli, add to dal|Serve with hot rice","Stir in a handful of spinach at the end."],
+["Palak dal and roti",30,["masoor dal","spinach","onion","tomato","atta"],440,20,11,"Cook dal until soft|Fry onion and tomato, add chopped spinach|Mix with dal and serve with 2 roti","Spinach plus lemon is a good iron combo."],
+["Soya pulao",35,["rice","soya chunks","onion","peas"],480,24,8,"Soak soya chunks in hot water for 10 minutes and squeeze|Fry onion, add soya, peas, rice and spices|Add water and cook in a cooker for 2 whistles","Serve with curd raita."],
+["Paneer bhurji and roti",20,["paneer","onion","tomato","atta"],520,26,7,"Fry onion and tomato with spices|Crumble in paneer and cook for 3 minutes|Serve with 2 roti","Add a salad to boost fiber."],
+["Egg bhurji and roti",15,["egg","onion","tomato","atta"],440,22,6,"Fry onion and tomato|Add 2 beaten eggs and scramble|Serve with 2 roti","Add chopped spinach or capsicum for vitamins."],
+["Besan chilla",20,["besan","onion","tomato"],380,18,7,"Mix besan with water, salt, haldi, onion and tomato into a batter|Pour on a hot pan like a dosa|Cook both sides until golden","Eat with curd or mint chutney."],
+["Rajma chawal",50,["rajma","rice","onion","tomato"],560,21,14,"Pressure cook soaked rajma until soft|Fry onion and tomato masala and add rajma|Simmer 10 minutes and serve with rice","Pair with a salad for vitamin C."],
+["Chole and roti",50,["chana","onion","tomato","atta"],540,22,13,"Pressure cook soaked chana until soft|Fry onion, tomato and spices, add chana|Simmer and serve with 2 roti","Squeeze lemon on top."],
+["Vegetable dalia",30,["dalia","carrot","peas"],360,12,9,"Fry jeera, carrot and peas for 2 minutes|Add dalia and 2.5 cups water|Cook in a cooker for 3 whistles","Serve with curd."],
+["Poha with peanuts",15,["poha","onion","peanuts","lemon"],340,9,4,"Rinse poha and drain|Fry peanuts, onion, haldi and chilli|Mix in poha and finish with lemon","Add peas or sprouts for more protein."],
+["Vegetable upma",20,["sooji","onion","carrot","peas"],330,9,5,"Roast sooji and set aside|Fry mustard seeds, onion, carrot and peas|Add water and sooji and stir until thick","Serve with curd or peanut chutney."],
+["Aloo matar and roti",35,["potato","peas","tomato","atta"],450,13,9,"Fry tomato masala|Add chopped potato and peas with a little water|Cover and cook until soft, serve with roti","Add a bowl of curd for protein."],
+["Lauki sabzi, moong dal and roti",35,["lauki","moong dal","atta"],420,17,9,"Cook moong dal with haldi|Cook diced lauki with jeera and spices|Serve both with 2 roti","Light and easy on the stomach."],
+["Egg curry and rice",35,["egg","onion","tomato","rice"],520,22,5,"Boil eggs and peel|Make an onion-tomato masala|Add eggs and a little water, simmer and serve with rice","Add a salad because this meal is low in fiber."],
+["Paneer matar and roti",35,["paneer","peas","tomato","onion","atta"],520,26,8,"Fry onion and tomato masala|Add peas, then paneer cubes|Simmer 5 minutes and serve with roti","Use less oil and add a side salad."],
+["Cabbage matar and roti",25,["cabbage","peas","atta","curd"],400,14,10,"Fry jeera, cabbage and peas with spices|Cover and cook until soft|Serve with roti and curd","Cheap and high in fiber."],
+["Curd rice with carrot",15,["rice","curd","carrot"],380,11,3,"Mash cooked rice with curd and salt|Add grated carrot|Temper with mustard seeds and serve","Add peas or peanuts for more protein and fiber."],
+["Bhindi sabzi, dal and roti",40,["bhindi","atta","toor dal"],470,17,12,"Cook toor dal in a cooker|Fry chopped bhindi with spices until dry|Serve with dal and roti","Bhindi is high in fiber."],
+["Gobi paratha and curd",35,["cauliflower","atta","curd"],430,14,8,"Grate cauliflower and mix with spices|Stuff into atta dough and roll|Cook on a pan and serve with curd","Use little oil and add a salad."],
+["Soya chunk curry and roti",30,["soya chunks","onion","tomato","atta"],450,26,9,"Soak soya chunks and squeeze|Fry onion and tomato masala, add soya|Simmer 10 minutes and serve with roti","High protein and budget friendly."],
+["Egg fried rice",20,["egg","rice","carrot","beans"],460,18,6,"Scramble an egg and set aside|Stir-fry carrot and beans, add cooked rice|Mix in the egg, salt and pepper","Use leftover rice. Add more veg for fiber."],
+["Chana salad bowl",15,["chana","onion","tomato","lemon"],330,15,10,"Use boiled chana|Mix with chopped onion and tomato|Add lemon, salt and chaat masala","No cooking if chana is already boiled."],
+["Aloo palak and roti",30,["potato","spinach","atta"],400,11,8,"Boil and dice potato|Fry spices, add chopped spinach and potato|Cook 5 minutes and serve with roti","Add curd for calcium."],
+["Masala omelette",10,["egg","onion","tomato","green chilli"],220,13,2,"Beat 2 eggs with salt|Mix in chopped onion, tomato and green chilli|Cook on a hot pan on both sides","Serve with bread or roti.","brs"],
+["Vegetable sandwich",10,["bread","cucumber","tomato","onion"],260,8,4,"Slice cucumber, tomato and onion|Layer between bread slices with salt and pepper|Toast on a pan until crisp","Use brown or multigrain bread for more fiber.","brs"],
+["Paneer sandwich",15,["bread","paneer","onion","capsicum"],340,16,4,"Crumble paneer and mix with onion, capsicum and spices|Spread between bread slices|Toast on a pan until golden","Add a fruit on the side.","brs"],
+["Banana oats smoothie",5,["banana","oats","milk"],300,12,5,"Blend banana, 3 tbsp oats and a glass of milk|Serve cold","Add a few almonds for extra protein.","brs"],
+["Masala oats",10,["oats","onion","tomato","carrot"],240,8,6,"Fry onion, tomato and grated carrot with spices|Add oats and 1.5 cups water|Cook 5 minutes until thick","Add peas for more fiber.","br"],
+["Sprouts chaat",10,["sprouts","onion","tomato","lemon"],180,12,8,"Use steamed or raw sprouts|Mix with chopped onion and tomato|Add lemon, salt and chaat masala","Eat fresh for the best nutrition.","rs"],
+["Peanut chaat",10,["peanuts","onion","tomato","lemon"],250,9,4,"Use roasted or boiled peanuts|Mix with chopped onion and tomato|Add lemon, salt and chilli powder","Keep the portion small, peanuts are high in calories.","s"],
+["Fruit and curd bowl",5,["curd","banana","apple"],220,7,4,"Chop banana and apple|Mix into a bowl of curd|Top with a few nuts or seeds if you have them","Skip sugar and let the fruit sweeten it.","brs"],
+["Ragi porridge",15,["ragi","milk"],220,9,4,"Mix 2 tbsp ragi flour with a little cold water|Add to boiling milk and stir until thick|Sweeten lightly with jaggery if you like","Good source of calcium.","b"],
+["Moong dal chilla",20,["moong dal","onion","green chilli"],240,14,5,"Use moong dal soaked for 2 hours and ground|Mix with onion, green chilli and salt|Spread on a hot pan and cook both sides","Serve with curd or mint chutney.","brs"],
+["Methi paratha and curd",30,["methi","atta","curd"],400,14,8,"Mix chopped methi, atta, salt and spices into dough|Roll and cook on a tawa with a little oil|Serve with curd","Methi gives iron and fiber.","brld"]
+];
+var MT={'Vegetable moong khichdi':'rld','Dal tadka and rice':'ld','Moong dal tadka and rice':'ld','Masoor dal and rice':'ld','Palak dal and roti':'ld','Soya pulao':'ld','Paneer bhurji and roti':'brld','Egg bhurji and roti':'brld','Besan chilla':'brs','Rajma chawal':'ld','Chole and roti':'rld','Vegetable dalia':'br','Poha with peanuts':'brs','Vegetable upma':'brs','Aloo matar and roti':'ld','Lauki sabzi, moong dal and roti':'ld','Egg curry and rice':'ld','Paneer matar and roti':'ld','Cabbage matar and roti':'ld','Curd rice with carrot':'l','Bhindi sabzi, dal and roti':'ld','Gobi paratha and curd':'brld','Soya chunk curry and roti':'ld','Egg fried rice':'rld','Chana salad bowl':'ls','Aloo palak and roti':'ld'};
+var have={},custom=[],time=60,veg=false,extra=false,own=false,shown=3,lang='en',meal='any',NV=['egg','chicken','fish','prawns','mutton'];
+var EN={title:'PinkPot?',sub:'Tap what you have at home, pick your time, and get 3 easy meals with their nutrition.',h_time:'1. How much time do you have?',h_ing:'2. What do you have at home?',h_meals:'3. Your meals',veg:'No eggs (vegetarian)',clear:'Clear all',add_label:'Add anything else you have at home',add_ph:'e.g. salt, garlic, my daily spices, capsicum',add_btn:'+ Add',add_hint:'Type one or many things, separated by commas, then tap + Add.',note:'Assumes you always have oil or ghee, salt, haldi, red chilli powder, jeera and garam masala. Nutrition per serving is a rough estimate for home portions, not medical advice. Rajma and chole need soaking overnight.',m15:'15 min',m30:'30 min',h1:'1 hour',more:'Show 3 more',tap:'Tap a few ingredients above to see meals.',none:'No meal can be made with only these ingredients in this time. Add more ingredients or more time, or use the Make my own dish button below.',need2:'Need 1 or 2 more things',hideex:'Hide meals that need more ingredients',showex:'Also show meals that need 1 or 2 more ingredients',own_show:'Make my own dish from what I picked',own_hide:'Hide my own dish',own:'Your own dish',mix:'Your own mix',mins:'{a} min',ofmain:'{a} of {b} main ingredients',need:'Need:',have_all:'You have everything',kcal:'kcal',prot:'g protein',fib:'g fiber',better:'Make it better:',about:'About {a} min',longer:' (longer than the time you picked)',est:'rough estimate for 1 serving',notcount:' (not counting {a})',and:'and'};
+var TX={mr:{title:'आज काय शिजवायचं?',sub:'घरात काय आहे ते निवडा, वेळ ठरवा आणि पोषणमूल्यांसह ३ सोपे पदार्थ मिळवा.',h_time:'१. तुमच्याकडे किती वेळ आहे?',h_ing:'२. घरात काय आहे?',h_meals:'३. तुमचे पदार्थ',veg:'अंडी नको (शाकाहारी)',clear:'सर्व काढा',add_label:'घरात आणखी काही असेल तर जोडा',add_ph:'उदा. मीठ, लसूण, रोजचे मसाले, ढोबळी मिरची',add_btn:'+ जोडा',add_hint:'एक किंवा अनेक गोष्टी स्वल्पविरामाने (,) वेगळ्या करून लिहा आणि + जोडा दाबा.',note:'तुमच्याकडे नेहमी तेल किंवा तूप, मीठ, हळद, लाल तिखट, जिरे आणि गरम मसाला आहे असे गृहीत धरले आहे. प्रत्येक सर्व्हिंगचे पोषणमूल्य अंदाजे आहे, वैद्यकीय सल्ला नाही. राजमा आणि छोले रात्रभर भिजवावे लागतात. पाककृतीच्या पायऱ्या आणि टिप्स सध्या इंग्रजीत आहेत.',m15:'१५ मिनिटे',m30:'३० मिनिटे',h1:'१ तास',more:'आणखी ३ दाखवा',tap:'वरून काही पदार्थ निवडा, मग जेवण दिसेल.',none:'फक्त या पदार्थांपासून या वेळेत काहीही बनवता येत नाही. आणखी पदार्थ किंवा जास्त वेळ निवडा, किंवा खालील स्वतःची डिश बनवा हे बटण वापरा.',need2:'आणखी १-२ गोष्टी लागतील',hideex:'आणखी पदार्थ लागणारे जेवण लपवा',showex:'आणखी १ किंवा २ पदार्थ लागणारे जेवणही दाखवा',own_show:'मी निवडलेल्या पदार्थांपासून स्वतःची डिश बनवा',own_hide:'माझी डिश लपवा',own:'तुमची स्वतःची डिश',mix:'तुमचे मिश्रण',mins:'{a} मिनिटे',ofmain:'{b} मुख्य पदार्थांपैकी {a}',need:'लागेल:',have_all:'सर्व पदार्थ तुमच्याकडे आहेत',kcal:'कॅलरी',prot:'ग्रॅ प्रथिने',fib:'ग्रॅ तंतू (फायबर)',better:'अधिक पौष्टिक करा:',about:'सुमारे {a} मिनिटे',longer:' (तुम्ही निवडलेल्या वेळेपेक्षा जास्त)',est:'१ सर्व्हिंगसाठी अंदाजे',notcount:' ({a} मोजले नाही)',and:'आणि'},
+hi:{title:'आज क्या पकाएँ?',sub:'घर में जो है उसे चुनें, समय चुनें और पोषण की जानकारी के साथ 3 आसान व्यंजन पाएँ।',h_time:'1. आपके पास कितना समय है?',h_ing:'2. घर में क्या है?',h_meals:'3. आपके व्यंजन',veg:'अंडे नहीं (शाकाहारी)',clear:'सब हटाएँ',add_label:'घर में और कुछ हो तो जोड़ें',add_ph:'जैसे नमक, लहसुन, रोज़ के मसाले, शिमला मिर्च',add_btn:'+ जोड़ें',add_hint:'एक या कई चीज़ें कॉमा (,) से अलग करके लिखें, फिर + जोड़ें दबाएँ।',note:'मान लिया गया है कि आपके पास हमेशा तेल या घी, नमक, हल्दी, लाल मिर्च, जीरा और गरम मसाला है। हर सर्विंग का पोषण अनुमानित है, यह चिकित्सा सलाह नहीं है। राजमा और छोले रात भर भिगोने पड़ते हैं। रेसिपी के स्टेप्स और टिप्स अभी अंग्रेज़ी में हैं।',m15:'15 मिनट',m30:'30 मिनट',h1:'1 घंटा',more:'3 और दिखाएँ',tap:'ऊपर से कुछ सामग्री चुनें, फिर भोजन दिखेगा।',none:'सिर्फ़ इन सामग्रियों से इस समय में कुछ नहीं बन सकता। और सामग्री या ज़्यादा समय चुनें, या नीचे अपनी डिश बनाएँ बटन इस्तेमाल करें।',need2:'1-2 चीज़ें और चाहिए',hideex:'और सामग्री वाले भोजन छिपाएँ',showex:'1 या 2 और सामग्री वाले भोजन भी दिखाएँ',own_show:'चुनी हुई सामग्री से अपनी डिश बनाएँ',own_hide:'मेरी डिश छिपाएँ',own:'आपकी अपनी डिश',mix:'आपका मिश्रण',mins:'{a} मिनट',ofmain:'{b} मुख्य सामग्री में से {a}',need:'चाहिए:',have_all:'सब कुछ आपके पास है',kcal:'कैलोरी',prot:'ग्राम प्रोटीन',fib:'ग्राम फाइबर',better:'और बेहतर बनाएँ:',about:'लगभग {a} मिनट',longer:' (चुने हुए समय से ज़्यादा)',est:'1 सर्विंग का अनुमान',notcount:' ({a} गिना नहीं गया)',and:'और'}};
+var IN={mr:{'rice':'तांदूळ','atta':'कणीक','poha':'पोहे','sooji':'रवा','dalia':'दलिया','besan':'बेसन','toor dal':'तूर डाळ','moong dal':'मूग डाळ','masoor dal':'मसूर डाळ','chana':'हरभरे','rajma':'राजमा','soya chunks':'सोया वड्या','paneer':'पनीर','egg':'अंडे','curd':'दही','peanuts':'शेंगदाणे','onion':'कांदा','tomato':'टोमॅटो','potato':'बटाटा','spinach':'पालक','carrot':'गाजर','peas':'मटार','beans':'फरसबी','cabbage':'कोबी','cauliflower':'फुलकोबी','lauki':'दुधी भोपळा','bhindi':'भेंडी','lemon':'लिंबू','Grains and flours':'धान्य आणि पिठे','Dals and protein':'डाळी आणि प्रथिने','Vegetables and others':'भाज्या आणि इतर'},
+hi:{'rice':'चावल','atta':'आटा','poha':'पोहा','sooji':'सूजी','dalia':'दलिया','besan':'बेसन','toor dal':'अरहर दाल','moong dal':'मूंग दाल','masoor dal':'मसूर दाल','chana':'चना','rajma':'राजमा','soya chunks':'सोया चंक्स','paneer':'पनीर','egg':'अंडा','curd':'दही','peanuts':'मूंगफली','onion':'प्याज़','tomato':'टमाटर','potato':'आलू','spinach':'पालक','carrot':'गाजर','peas':'मटर','beans':'फलियाँ','cabbage':'पत्तागोभी','cauliflower':'फूलगोभी','lauki':'लौकी','bhindi':'भिंडी','lemon':'नींबू','Grains and flours':'अनाज और आटे','Dals and protein':'दालें और प्रोटीन','Vegetables and others':'सब्ज़ियाँ और अन्य'}};
+var RN={mr:{'Vegetable moong khichdi':'मूग डाळ भाज्यांची खिचडी','Dal tadka and rice':'डाळ तडका आणि भात','Moong dal tadka and rice':'मूग डाळ तडका आणि भात','Masoor dal and rice':'मसूर डाळ आणि भात','Palak dal and roti':'पालक डाळ आणि पोळी','Soya pulao':'सोया पुलाव','Paneer bhurji and roti':'पनीर भुर्जी आणि पोळी','Egg bhurji and roti':'अंडा भुर्जी आणि पोळी','Besan chilla':'बेसनाचे धिरडे','Rajma chawal':'राजमा भात','Chole and roti':'छोले आणि पोळी','Vegetable dalia':'भाज्यांचा दलिया','Poha with peanuts':'शेंगदाणे घातलेले पोहे','Vegetable upma':'भाज्यांचा उपमा','Aloo matar and roti':'बटाटा-मटार भाजी आणि पोळी','Lauki sabzi, moong dal and roti':'दुधीची भाजी, मूग डाळ आणि पोळी','Egg curry and rice':'अंडा करी आणि भात','Paneer matar and roti':'पनीर मटार आणि पोळी','Cabbage matar and roti':'कोबी-मटार भाजी आणि पोळी','Curd rice with carrot':'गाजर घातलेला दहीभात','Bhindi sabzi, dal and roti':'भेंडीची भाजी, डाळ आणि पोळी','Gobi paratha and curd':'फुलकोबी पराठा आणि दही','Soya chunk curry and roti':'सोया वड्यांची भाजी आणि पोळी','Egg fried rice':'अंडा फ्राइड राईस','Chana salad bowl':'हरभरा सलाड बाउल','Aloo palak and roti':'आलू पालक आणि पोळी'},
+hi:{'Vegetable moong khichdi':'सब्ज़ी मूंग खिचड़ी','Dal tadka and rice':'दाल तड़का और चावल','Moong dal tadka and rice':'मूंग दाल तड़का और चावल','Masoor dal and rice':'मसूर दाल और चावल','Palak dal and roti':'पालक दाल और रोटी','Soya pulao':'सोया पुलाव','Paneer bhurji and roti':'पनीर भुर्जी और रोटी','Egg bhurji and roti':'अंडा भुर्जी और रोटी','Besan chilla':'बेसन चीला','Rajma chawal':'राजमा चावल','Chole and roti':'छोले और रोटी','Vegetable dalia':'सब्ज़ी दलिया','Poha with peanuts':'मूंगफली वाले पोहे','Vegetable upma':'सब्ज़ी उपमा','Aloo matar and roti':'आलू मटर और रोटी','Lauki sabzi, moong dal and roti':'लौकी की सब्ज़ी, मूंग दाल और रोटी','Egg curry and rice':'अंडा करी और चावल','Paneer matar and roti':'पनीर मटर और रोटी','Cabbage matar and roti':'पत्तागोभी मटर और रोटी','Curd rice with carrot':'गाजर वाला दही चावल','Bhindi sabzi, dal and roti':'भिंडी की सब्ज़ी, दाल और रोटी','Gobi paratha and curd':'गोभी पराठा और दही','Soya chunk curry and roti':'सोया चंक्स करी और रोटी','Egg fried rice':'एग फ्राइड राइस','Chana salad bowl':'चना सलाद बाउल','Aloo palak and roti':'आलू पालक और रोटी'}};
+Object.assign(IN.mr,{'jowar':'ज्वारी','bajra':'बाजरी','ragi':'नाचणी','oats':'ओट्स','urad dal':'उडीद डाळ','sprouts':'मोड आलेली कडधान्ये','tofu':'टोफू','chicken':'चिकन','fish':'मासे','milk':'दूध','almonds':'बदाम','walnuts':'अक्रोड','sesame':'तीळ','flax seeds':'जवस','coconut':'नारळ','cucumber':'काकडी','capsicum':'ढोबळी मिरची','beetroot':'बीट','pumpkin':'भोपळा','brinjal':'वांगे','methi':'मेथी','garlic':'लसूण','ginger':'आले','green chilli':'हिरवी मिरची','coriander':'कोथिंबीर','curry leaves':'कढीपत्ता','banana':'केळे','apple':'सफरचंद','orange':'संत्रे','papaya':'पपई','guava':'पेरू','Dairy, nuts and seeds':'दूध, सुकामेवा आणि बिया','Vegetables':'भाज्या','Flavour and herbs':'चव वाढवणारे पदार्थ','Fruits':'फळे'});
+Object.assign(IN.hi,{'jowar':'ज्वार','bajra':'बाजरा','ragi':'रागी','oats':'ओट्स','urad dal':'उड़द दाल','sprouts':'अंकुरित अनाज','tofu':'टोफू','chicken':'चिकन','fish':'मछली','milk':'दूध','almonds':'बादाम','walnuts':'अखरोट','sesame':'तिल','flax seeds':'अलसी','coconut':'नारियल','cucumber':'खीरा','capsicum':'शिमला मिर्च','beetroot':'चुकंदर','pumpkin':'कद्दू','brinjal':'बैंगन','methi':'मेथी','garlic':'लहसुन','ginger':'अदरक','green chilli':'हरी मिर्च','coriander':'हरा धनिया','curry leaves':'कड़ी पत्ता','banana':'केला','apple':'सेब','orange':'संतरा','papaya':'पपीता','guava':'अमरूद','Dairy, nuts and seeds':'डेयरी, मेवे और बीज','Vegetables':'सब्ज़ियाँ','Flavour and herbs':'स्वाद बढ़ाने वाली चीज़ें','Fruits':'फल'});
+Object.assign(EN,{mealh:'Which meal?',mt_any:'Any meal',mt_b:'Breakfast',mt_r:'Brunch',mt_l:'Lunch',mt_s:'Snacks',mt_d:'Dinner',find_ph:'Search ingredients (A to Z)'});
+Object.assign(TX.mr,{mealh:'कोणते जेवण?',mt_any:'कोणतेही',mt_b:'नाश्ता',mt_r:'ब्रंच',mt_l:'दुपारचे जेवण',mt_s:'स्नॅक्स',mt_d:'रात्रीचे जेवण',find_ph:'पदार्थ शोधा'});
+Object.assign(TX.hi,{mealh:'कौन सा भोजन?',mt_any:'कोई भी',mt_b:'नाश्ता',mt_r:'ब्रंच',mt_l:'दोपहर का खाना',mt_s:'स्नैक्स',mt_d:'रात का खाना',find_ph:'सामग्री खोजें'});
+Object.assign(IN.mr,{'Leafy greens':'पालेभाज्या','Spices and masalas':'मसाले','Basics and sweeteners':'मूलभूत आणि गोड पदार्थ'});
+Object.assign(IN.hi,{'Leafy greens':'पत्तेदार सब्ज़ियाँ','Spices and masalas':'मसाले','Basics and sweeteners':'बुनियादी और मीठे पदार्थ'});
+function renderMeals(){var el=document.getElementById('meals');el.innerHTML='';document.getElementById('mealh').textContent=T('mealh');[['any','mt_any'],['b','mt_b'],['r','mt_r'],['l','mt_l'],['s','mt_s'],['d','mt_d']].forEach(function(x){el.appendChild(btn(T(x[1]),meal===x[0],function(){meal=x[0];shown=3;renderMeals();renderOut()}))})}
+document.getElementById('find').oninput=function(){renderIngs()};
+function T(k,a,b){var d=lang==='en'?EN:TX[lang],s=d.hasOwnProperty(k)?d[k]:EN[k];return String(s).replace('{a}',a).replace('{b}',b)}
+function dn(n){return lang!=='en'&&IN[lang].hasOwnProperty(n)?IN[lang][n]:n}
+function rn(n){return lang!=='en'&&RN[lang].hasOwnProperty(n)?RN[lang][n]:n}
+function GN(n){return dn(n)}
+function nmL(a){return a.length>1?a.slice(0,-1).join(', ')+' '+T('and')+' '+a[a.length-1]:a.join('')}
+function buildLangs(){var el=document.getElementById('langs');el.innerHTML='';[['en','English'],['mr','मराठी'],['hi','हिन्दी']].forEach(function(x){el.appendChild(btn(x[1],lang===x[0],function(){lang=x[0];applyLang()}))})}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelector('h1').textContent=T('title');
+  document.querySelector('.wrap > p.sub').textContent=T('sub');
+  var hs=document.querySelectorAll('.wrap > h2');hs[0].textContent=T('h_time');hs[1].textContent=T('h_ing');hs[2].textContent=T('h_meals');
+  document.getElementById('addh').textContent=T('add_label');
+  document.querySelector('.wrap > div.sub').textContent=T('add_hint');
+  document.getElementById('veg').textContent=T('veg');
+  document.getElementById('clear').textContent=T('clear');
+  document.getElementById('more').textContent=T('more');
+  document.getElementById('addbtn').textContent=T('add_btn');
+  document.getElementById('newing').placeholder=T('add_ph');
+  document.getElementById('find').placeholder=T('find_ph');
+  document.querySelector('.note').textContent=T('note');
+  buildLangs();renderTimes();renderMeals();renderIngs();renderOut();
+}
+function btn(label,pressed,fn){var b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',pressed);b.onclick=fn;return b}
+function renderTimes(){
+  var t=document.getElementById('times');t.innerHTML='';
+  [[15,T('m15')],[30,T('m30')],[60,T('h1')]].forEach(function(x){
+    t.appendChild(btn(x[1],time===x[0],function(){time=x[0];shown=3;renderTimes();renderOut()}));
+  });
+}
+function renderIngs(){
+  var el=document.getElementById('ings');el.innerHTML='';var q=document.getElementById('find').value.trim().toLowerCase();
+  G.forEach(function(g){
+    var h=document.createElement('div');h.className='grp';h.textContent=GN(g[0]);
+    var c=document.createElement('div');c.className='chips';
+    g[1].forEach(function(n){
+      if(veg&&NV.indexOf(n)>-1)return;if(q&&dn(n).toLowerCase().indexOf(q)<0&&n.indexOf(q)<0)return;
+      c.appendChild(btn(dn(n),!!have[n],function(){have[n]=!have[n];shown=3;renderIngs();renderOut()}));
+    });
+    if(c.childNodes.length){el.appendChild(h);el.appendChild(c)}
+  });
+  var mc=document.getElementById('mychips');mc.innerHTML='';
+  custom.forEach(function(n){mc.appendChild(btn(n,!!have[n],function(){have[n]=!have[n];shown=3;renderIngs();renderOut()}))});
+}
+function results(){
+  var list=[];
+  R.forEach(function(r){
+    if(r[1]>time)return;
+    var mt=r[8]||MT[r[0]]||'ld';if(meal!=='any'&&mt.indexOf(meal)<0)return;
+    if(veg&&r[2].indexOf('egg')>-1)return;
+    var h=r[2].filter(function(i){return have[i]}),m=r[2].filter(function(i){return !have[i]});
+    if(h.length===0)return;
+    list.push({r:r,have:h.length,miss:m,s:h.length/r[2].length});
+  });
+  list.sort(function(a,b){return b.s-a.s||b.r[4]-a.r[4]});
+  return list;
+}
+function card(x){
+  var r=x.r,steps=r[6].split('|').map(function(s){return '<li>'+s+'</li>'}).join('');
+  var status=x.miss.length?'<span class="miss">'+T('need')+' '+x.miss.map(dn).join(', ')+'</span>':'<span class="ok">'+T('have_all')+'</span>';
+  return '<div class="card"><h3>'+rn(r[0])+'</h3><div class="meta">'+T('mins',r[1])+' · '+T('ofmain',x.have,r[2].length)+' · '+status+'</div>'+
+  '<div class="n"><span class="k">'+r[3]+' '+T('kcal')+'</span><span class="p">'+r[4]+' '+T('prot')+'</span><span class="f">'+r[5]+' '+T('fib')+'</span></div>'+
+  '<ol>'+steps+'</ol><div class="tip">'+T('better')+' '+r[7]+'</div></div>';
+}
+function renderOut(){
+  var out=document.getElementById('out'),more=document.getElementById('more'),ex=document.getElementById('extra'),any=Object.keys(have).some(function(k){return have[k]});
+  if(!any){out.innerHTML='<div class="empty">'+T('tap')+'</div>';more.hidden=true;ex.hidden=true;renderMine();return}
+  var l=results(),full=l.filter(function(x){return !x.miss.length}),part=l.filter(function(x){return x.miss.length&&x.miss.length<=2});
+  var html=full.length?full.slice(0,shown).map(card).join(''):'<div class="empty">'+T('none')+'</div>';
+  if(extra&&part.length)html+='<h2>'+T('need2')+'</h2>'+part.slice(0,3).map(card).join('');
+  out.innerHTML=html;
+  more.hidden=full.length<=shown;
+  ex.hidden=!part.length;
+  ex.textContent=extra?T('hideex'):T('showex')+' ('+part.length+')';
+  renderMine();
+}
+// kcal, protein g, fiber g for a typical single portion
+var NU={"rice":[200,4,1],"atta":[190,6,5],"poha":[180,3,2],"sooji":[170,5,2],"dalia":[170,6,5],"besan":[150,8,4],"toor dal":[130,8,4],"moong dal":[120,9,4],"masoor dal":[120,9,4],"chana":[160,9,7],"rajma":[140,8,7],"soya chunks":[100,13,4],"paneer":[150,10,0],"egg":[150,12,0],"curd":[90,5,0],"peanuts":[100,4,2],"onion":[20,1,1],"tomato":[15,1,1],"potato":[80,2,2],"spinach":[20,2,2],"carrot":[25,1,2],"peas":[60,4,4],"beans":[30,2,3],"cabbage":[20,1,2],"cauliflower":[25,2,2],"lauki":[15,1,1],"bhindi":[30,2,3],"lemon":[5,0,0],"jowar":[170,5,4],"bajra":[180,5,4],"ragi":[160,4,4],"oats":[150,5,4],"urad dal":[130,8,4],"sprouts":[60,5,3],"tofu":[90,10,1],"chicken":[170,25,0],"fish":[150,20,0],"milk":[120,6,0],"almonds":[70,3,2],"walnuts":[80,2,1],"sesame":[50,2,2],"flax seeds":[55,2,3],"coconut":[70,1,2],"cucumber":[10,1,1],"capsicum":[20,1,2],"beetroot":[35,1,3],"pumpkin":[25,1,1],"brinjal":[25,1,3],"methi":[15,1,2],"garlic":[5,0,0],"ginger":[5,0,0],"green chilli":[3,0,1],"coriander":[3,0,0],"curry leaves":[5,0,0],"banana":[90,1,2],"apple":[80,0,3],"orange":[60,1,3],"papaya":[60,1,3],"guava":[70,3,5],"bread":[160,5,2],"brown rice":[210,5,3],"maida":[180,5,1],"murmura":[100,2,1],"rice flour":[180,3,1],"sabudana":[170,0,1],"vermicelli":[180,5,2],"chana dal":[130,8,5],"green moong":[120,9,5],"lobia":[130,8,6],"matki":[120,8,6],"vatana":[130,8,6],"prawns":[100,20,0],"mutton":[200,22,0],"butter":[70,0,0],"buttermilk":[40,2,0],"cheese":[100,6,0],"ghee":[45,0,0],"cashews":[90,3,1],"chia seeds":[60,2,5],"dates":[70,1,2],"pistachios":[80,3,2],"raisins":[60,1,1],"sunflower seeds":[60,2,1],"amaranth leaves":[20,2,2],"dill":[15,1,2],"mustard greens":[25,2,2],"spring onion":[15,1,1],"lettuce":[10,1,1],"mint":[3,0,0],"bitter gourd":[20,1,2],"corn":[90,3,3],"drumstick":[30,2,3],"mushroom":[20,3,1],"radish":[15,1,2],"raw banana":[90,1,3],"ridge gourd":[15,1,1],"sweet potato":[110,2,4],"tinda":[20,1,2],"chikoo":[80,1,3],"grapes":[70,1,1],"mango":[100,1,3],"pineapple":[60,1,2],"pomegranate":[80,2,4],"watermelon":[40,1,1],"ajwain":[0,0,0],"bay leaf":[0,0,0],"black pepper":[0,0,0],"cardamom":[0,0,0],"chaat masala":[0,0,0],"cinnamon":[0,0,0],"cloves":[0,0,0],"coriander powder":[0,0,0],"fennel seeds":[0,0,0],"fenugreek seeds":[0,0,0],"hing":[0,0,0],"kasuri methi":[0,0,0],"mustard seeds":[0,0,0],"pav bhaji masala":[0,0,0],"sambar masala":[0,0,0],"honey":[30,0,0],"jaggery":[40,0,0],"salt":[0,0,0],"sugar":[40,0,0],"tamarind":[10,0,1]};
+var BT={"rice":20,"toor dal":25,"moong dal":15,"masoor dal":15,"chana":35,"rajma":40,"dalia":20,"atta":20,"poha":10,"sooji":10,"besan":10,"paneer":10,"egg":10,"soya chunks":15,"jowar":20,"bajra":20,"ragi":15,"oats":10,"urad dal":20,"tofu":10,"chicken":30,"fish":20,"brown rice":25,"chana dal":25,"green moong":20,"lobia":25,"matki":20,"vatana":25,"prawns":10,"mutton":40,"bread":5,"vermicelli":10,"sabudana":10};
+function nm(a){return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a.join('')}
+function renderMine(){
+  var b=document.getElementById('own'),m=document.getElementById('mine');
+  var sel=Object.keys(NU).filter(function(i){return have[i]});
+  if(veg)sel=sel.filter(function(i){return NV.indexOf(i)<0});
+  var cu=custom.filter(function(i){return have[i]});
+  b.hidden=!(sel.length||cu.length);
+  b.textContent=own?T('own_hide'):T('own_show');
+  if(!(sel.length||cu.length)||!own){m.innerHTML='';return}
+  var h=function(i){return sel.indexOf(i)>-1},inn=function(l){return sel.filter(function(i){return l.indexOf(i)>-1})};
+  var dl=inn(['toor dal','moong dal','masoor dal','urad dal','chana dal','green moong','lobia','matki','vatana','chana','rajma']),gr=inn(['rice','brown rice','dalia']),fl=inn(['atta','jowar','bajra','ragi']),mg=inn(['maida','rice flour','sabudana','vermicelli','murmura','bread']),pr=inn(['soya chunks','tofu','sprouts','paneer','egg','peanuts']),vg=inn(['potato','spinach','carrot','peas','beans','cabbage','cauliflower','lauki','bhindi','capsicum','beetroot','pumpkin','brinjal','methi','amaranth leaves','dill','mustard greens','spring onion','bitter gourd','corn','drumstick','mushroom','radish','raw banana','ridge gourd','sweet potato','tinda']);
+  var s=[];
+  if(dl.length)s.push((inn(['chana','rajma','lobia','matki','vatana','green moong']).length?'Soak whole pulses (chana, rajma, lobia, matki, vatana, green moong) overnight first. ':'')+'Wash '+nm(dl)+' and pressure cook with haldi, salt and 3 cups of water for 3 to 4 whistles.');
+  if(h('rice'))s.push('Wash and cook rice (about 2 cooker whistles). With moong or masoor dal you can cook them together as a one-pot khichdi.');
+  if(h('dalia'))s.push('Cook dalia in 2.5 parts water until soft.');
+  if(fl.length)s.push('Knead '+nm(fl)+' with warm water into soft dough and make roti or bhakri on a hot tawa.');
+  if(h('oats'))s.push('Cook oats in 1.5 cups of water for 5 minutes until soft.');
+  if(h('brown rice'))s.push('Wash and cook brown rice (about 3 cooker whistles).');
+  if(mg.length)s.push('Prepare '+nm(mg)+' as needed (toast bread, boil vermicelli, soak sabudana, or mix murmura into the masala at the end).');
+  if(h('poha'))s.push('Rinse poha in a strainer and let it drain.');
+  if(h('sooji'))s.push('Dry roast sooji on low heat until fragrant.');
+  if(h('besan'))s.push('Mix besan with water, salt and haldi into a smooth batter.');
+  var t='Heat 1 to 2 tsp oil in a pot or pan and add jeera.';
+  var ar=inn(['garlic','ginger','green chilli','curry leaves','mustard seeds','hing','ajwain','fennel seeds','fenugreek seeds','bay leaf','cloves','cardamom','cinnamon','black pepper']),sp=inn(['coriander powder','pav bhaji masala','sambar masala','kasuri methi','chaat masala']);
+  if(ar.length)t+=' Add '+nm(ar)+' and fry for 30 seconds.';
+  if(h('onion'))t+=' Add chopped onion and fry until golden brown.';
+  s.push(t+' Add haldi, red chilli powder, garam masala and salt.');
+  if(h('tomato'))s.push('Add chopped tomato and cook until soft.');
+  if(vg.length)s.push('Add '+nm(vg)+' with a splash of water, cover and cook until soft.');
+  if(pr.length)s.push('Add '+nm(pr)+' and cook 3 to 5 minutes.'+(h('soya chunks')?' Soak soya chunks in hot water and squeeze them first.':'')+(h('peanuts')?' Fry peanuts in the oil first.':''));
+  if(h('chicken'))s.push('Add chicken pieces, cover and cook 15 to 20 minutes until fully cooked through with no pink inside.');
+  if(h('fish'))s.push('Add fish pieces and cook gently 8 to 10 minutes. Do not stir too much.');
+  if(h('prawns'))s.push('Add prawns and cook 5 to 6 minutes until pink.');
+  if(h('mutton'))s.push('Add mutton and pressure cook with the masala for 6 to 8 whistles until tender.');
+  var bs=inn(['jaggery','sugar','honey','tamarind']);
+  if(sp.length||bs.length)s.push('Add '+nm(sp.concat(bs))+' to the masala and cook 1 minute.');
+  if(cu.length)s.push('Add '+nm(cu.map(esc))+' to the pan with the other ingredients and cook until soft or done. Cooking time depends on the ingredient.');
+  var fin=false;
+  if(dl.length||gr.length){s.push('Pour this masala over the cooked '+nm(dl.concat(gr))+' and mix well, or spoon it on top.');fin=true}
+  if(h('poha')){s.push('Mix the poha into the pan and cook 2 minutes.');fin=true}
+  if(h('sooji')){s.push('Add the roasted sooji and 2.5 cups hot water, and stir until thick.');fin=true}
+  if(h('besan')){s.push('Mix the cooked onion masala into the batter and make chillas on a hot pan until golden on both sides.');fin=true}
+  if(fl.length||h('oats')||mg.length)fin=true;
+  if(!fin)s.push('Serve hot with roti or rice.');
+  var top=inn(['almonds','walnuts','sesame','flax seeds','coconut','cashews','chia seeds','dates','pistachios','raisins','sunflower seeds','mint']),side=inn(['cucumber','lettuce','banana','apple','orange','papaya','guava','chikoo','grapes','mango','pineapple','pomegranate','watermelon']),fat=inn(['butter','ghee','cheese']);
+  if(top.length)s.push('Chop or lightly roast '+nm(top)+' and sprinkle on top.');
+  if(side.length)s.push('On the side, have '+nm(side)+' (cucumber as salad, fruit fresh).');
+  if(fat.length)s.push('Finish with a little '+nm(fat)+'.');
+  if(h('milk')||h('buttermilk'))s.push('Have a glass of '+nm(inn(['milk','buttermilk']))+' on the side.');
+  s.push('Top with chopped fresh coriander'+(h('coriander')?'':' if you have it')+(h('lemon')?', and a squeeze of lemon':'')+(h('curd')?'. Serve with curd on the side':'')+'.');
+  function cap(w){return String(w).replace(/\b\w/g,function(c){return c.toUpperCase()})}
+  var meat=inn(['chicken','mutton','fish','prawns']),fr=inn(['apple','banana','chikoo','grapes','guava','mango','orange','papaya','pineapple','pomegranate','watermelon']),v1=vg.length?cap(vg[0]):(cu.length?cap(cu[0]):''),sfx=(h('rice')||h('brown rice')?' with Rice':fl.length?' with Roti':''),name='Your Own Mix';
+  if(meat.length)name=cap(meat[0])+(v1?' '+v1:'')+' Curry'+sfx;
+  else if(h('besan'))name=(v1?v1+' ':'')+'Besan Chilla';
+  else if(h('poha'))name=(v1?v1+' ':'')+'Poha';
+  else if(h('sooji'))name=(v1?v1+' ':'')+'Upma';
+  else if(h('oats'))name=(v1?v1+' ':'')+'Masala Oats';
+  else if(h('dalia'))name=(v1?v1+' ':'')+'Dalia';
+  else if(dl.length)name=(dl[0]==='chana'?'Chana Masala':dl[0]==='rajma'?'Rajma Masala':cap(dl[0]).replace(/ Dal$/,'')+' Dal Tadka')+sfx;
+  else if(pr.length){var p0=h('paneer')?'Paneer':h('egg')?'Egg':h('tofu')?'Tofu':h('soya chunks')?'Soya':h('sprouts')?'Sprouts':'Peanut';name=p0+(v1?' '+v1:'')+' Masala'+sfx}
+  else if(gr.length)name=(v1?v1+' ':'')+'Masala Rice';
+  else if(fl.length)name=(v1?v1+' ':'')+'Sabzi with Roti';
+  else if(vg.length||cu.length)name=v1+(vg.length>1?' '+cap(vg[1]):'')+' Sabzi';
+  else if(fr.length)name=(fr.length>1||h('curd')?'Fruit':cap(fr[0]))+(h('curd')?' and Curd':'')+(h('milk')&&fr.length===1?' Milkshake':' Bowl');
+  var k=40,p=0,f=0,tm=0;
+  sel.forEach(function(i){k+=NU[i][0];p+=NU[i][1];f+=NU[i][2];tm=Math.max(tm,BT[i]||0)});
+  tm=Math.max(15,tm+10);
+  var tips=[];
+  if(!vg.length&&!h('onion')&&!h('tomato'))tips.push('Add any vegetable like carrot, peas or spinach for fiber and vitamins.');
+  else if(!vg.length)tips.push('Add a vegetable like carrot, peas or spinach for more fiber.');
+  if(p<15)tips.push('Protein is on the lower side. Add dal, paneer, soya, egg or curd.');
+  if(f<6)tips.push('Fiber is low. Add vegetables, or choose atta, dalia or whole dals.');
+  if(!tips.length)tips.push('Looks balanced. Add a salad or curd to complete the meal.');
+  m.innerHTML='<h2>'+T('own')+'</h2><div class="card"><h3>'+esc(name)+'</h3><div class="meta">'+nmL(sel.map(dn).concat(cu.map(esc)))+'<br>'+T('about',tm)+(tm>time?T('longer'):'')+' · '+T('est')+(cu.length?T('notcount',nmL(cu.map(esc))):'')+'</div>'+
+   '<div class="n"><span class="k">'+Math.round(k)+' '+T('kcal')+'</span><span class="p">'+Math.round(p)+' '+T('prot')+'</span><span class="f">'+Math.round(f)+' '+T('fib')+'</span></div>'+
+   '<ol>'+s.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol><div class="tip">'+T('better')+' '+tips.join(' ')+'</div></div>';
+}
+function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function addIng(){
+  var inp=document.getElementById('newing'),parts=inp.value.split(/,|\band\b|\n|;/),added=false;
+  var AL={potatoes:'potato',tomatoes:'tomato',onions:'onion',eggs:'egg',carrots:'carrot'};
+  parts.forEach(function(x){
+    var v=x.trim().toLowerCase().slice(0,25);
+    if(!v)return;
+    if(AL.hasOwnProperty(v))v=AL[v];
+    if(!NU.hasOwnProperty(v)&&custom.indexOf(v)<0)custom.push(v);
+    have[v]=true;added=true;
+  });
+  if(!added)return;
+  inp.value='';shown=3;renderIngs();renderOut();
+}
+document.getElementById('addbtn').onclick=addIng;
+document.getElementById('newing').onkeydown=function(e){if(e.key==='Enter')addIng()};
+document.getElementById('own').onclick=function(){own=!own;renderMine()};
+document.getElementById('veg').onclick=function(){veg=!veg;this.setAttribute('aria-pressed',veg);shown=3;renderIngs();renderOut()};
+document.getElementById('extra').onclick=function(){extra=!extra;renderOut()};
+document.getElementById('clear').onclick=function(){have={};shown=3;renderIngs();renderOut()};
+document.getElementById('more').onclick=function(){shown+=3;renderOut()};
+applyLang();
+</script>
+</body>
+</html>
